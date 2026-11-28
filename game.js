@@ -16,6 +16,16 @@ const BALL_SIZE          = 16;
 const BALL_INITIAL_SPEED = 4;
 const BALL_SPEED_CAP     = BALL_INITIAL_SPEED * 2;
 
+const BLOCK_COLS    = 10;
+const BLOCK_ROWS    = 6;
+const BLOCK_W       = 44;
+const BLOCK_H       = 18;
+const BLOCK_GAP     = 2;
+const BLOCK_OFFSET_X = (W - BLOCK_COLS * (BLOCK_W + BLOCK_GAP) + BLOCK_GAP) / 2;
+const BLOCK_OFFSET_Y = 80;
+const BLOCK_COLORS  = ['gray','red','yellow','cyan','magenta','hotpink','green'];
+const BLOCK_POINTS  = 10;
+
 // ── Estado global ────────────────────────────────────────────────────────────
 
 const GameState = {
@@ -49,10 +59,31 @@ function launchBall() {
   GameState.ball.vy = -Math.abs(s * Math.sin(angle));
 }
 
+function buildBlocks() {
+  const blocks = [];
+  for (let row = 0; row < BLOCK_ROWS; row++) {
+    for (let col = 0; col < BLOCK_COLS; col++) {
+      blocks.push({
+        x:     BLOCK_OFFSET_X + col * (BLOCK_W + BLOCK_GAP),
+        y:     BLOCK_OFFSET_Y + row * (BLOCK_H + BLOCK_GAP),
+        w:     BLOCK_W,
+        h:     BLOCK_H,
+        color: BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)],
+        alive: true,
+      });
+    }
+  }
+  return blocks;
+}
+
 function startGame() {
-  GameState.screen = 'playing';
+  GameState.screen          = 'playing';
+  GameState.score           = 0;
+  GameState.lives           = 3;
+  GameState.blocksDestroyed = 0;
   GameState.paddle = { x: W / 2 - PADDLE_W / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H };
   GameState.ball   = { x: 0, y: 0, vx: 0, vy: 0, speed: BALL_INITIAL_SPEED };
+  GameState.blocks = buildBlocks();
   launchBall();
 }
 
@@ -109,6 +140,42 @@ function updateBall() {
   }
 }
 
+function updateBlocks() {
+  const b = GameState.ball;
+
+  for (const block of GameState.blocks) {
+    if (!block.alive) continue;
+
+    // AABB
+    if (
+      b.x + BALL_SIZE > block.x &&
+      b.x < block.x + block.w &&
+      b.y + BALL_SIZE > block.y &&
+      b.y < block.y + block.h
+    ) {
+      block.alive = false;
+      GameState.score           += BLOCK_POINTS;
+      GameState.blocksDestroyed += 1;
+
+      // determinar lado de colisión para rebotar correctamente
+      const overlapL = (b.x + BALL_SIZE) - block.x;
+      const overlapR = (block.x + block.w) - b.x;
+      const overlapT = (b.y + BALL_SIZE) - block.y;
+      const overlapB = (block.y + block.h) - b.y;
+      const minH = Math.min(overlapL, overlapR);
+      const minV = Math.min(overlapT, overlapB);
+
+      if (minH < minV) {
+        b.vx = overlapL < overlapR ? -Math.abs(b.vx) : Math.abs(b.vx);
+      } else {
+        b.vy = overlapT < overlapB ? -Math.abs(b.vy) : Math.abs(b.vy);
+      }
+
+      break; // un bloque por frame para evitar doble rebote
+    }
+  }
+}
+
 function updatePaddle() {
   const p = GameState.paddle;
 
@@ -128,6 +195,7 @@ function update() {
   if (GameState.screen !== 'playing') return;
   updatePaddle();
   updateBall();
+  updateBlocks();
 }
 
 function render() {
@@ -164,6 +232,9 @@ function renderStart() {
   ctx.fillText('Enter o clic para jugar', W / 2, H / 2 + 40);
 }
 function renderPlaying() {
+  for (const block of GameState.blocks) {
+    if (block.alive) drawSprite(ctx, 'block_' + block.color, block.x, block.y, block.w, block.h);
+  }
   const p = GameState.paddle;
   const b = GameState.ball;
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
