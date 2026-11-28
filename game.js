@@ -7,24 +7,26 @@ const H = canvas.height;  // 640
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
-const PADDLE_W     = 96;
+const PADDLE_W     = 120;
 const PADDLE_H     = 14;
 const PADDLE_Y     = H - 40;
-const PADDLE_SPEED = 5;
+const PADDLE_SPEED = 6;
 
 const BALL_SIZE          = 16;
 const BALL_INITIAL_SPEED = 4;
 const BALL_SPEED_CAP     = BALL_INITIAL_SPEED * 2;
 
-const BLOCK_COLS    = 10;
-const BLOCK_ROWS    = 6;
-const BLOCK_W       = 44;
-const BLOCK_H       = 18;
-const BLOCK_GAP     = 2;
-const BLOCK_OFFSET_X = (W - BLOCK_COLS * (BLOCK_W + BLOCK_GAP) + BLOCK_GAP) / 2;
-const BLOCK_OFFSET_Y = 80;
-const BLOCK_COLORS  = ['gray','red','yellow','cyan','magenta','hotpink','green'];
-const BLOCK_POINTS  = 10;
+const BLOCK_COLS     = 10;
+const BLOCK_ROWS     = 6;
+const BLOCK_W        = 72;
+const BLOCK_H        = 18;
+const BLOCK_GAP      = 4;
+const BLOCK_OFFSET_X = 20;
+const BLOCK_OFFSET_Y = 70;
+const BLOCK_COLORS   = ['gray','red','yellow','cyan','magenta','hotpink','green'];
+const BLOCK_POINTS   = 10;
+
+const HUD_H = 40; // reserva superior para score y vidas
 
 // ── Estado global ────────────────────────────────────────────────────────────
 
@@ -179,12 +181,10 @@ function updateBlocks() {
 function updatePaddle() {
   const p = GameState.paddle;
 
-  if (mouseX >= 0) {
-    p.x = mouseX - p.w / 2;
-  } else {
-    if (keys['ArrowLeft'])  p.x -= PADDLE_SPEED;
-    if (keys['ArrowRight']) p.x += PADDLE_SPEED;
-  }
+  // ratón y teclado operan simultáneamente; el teclado ajusta sobre la posición del ratón
+  if (mouseX >= 0) p.x = mouseX - p.w / 2;
+  if (keys['ArrowLeft'])  p.x -= PADDLE_SPEED;
+  if (keys['ArrowRight']) p.x += PADDLE_SPEED;
 
   p.x = Math.max(0, Math.min(W - p.w, p.x));
 }
@@ -200,7 +200,7 @@ function update() {
 
 function render() {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#111';
+  ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
 
   if      (GameState.screen === 'start')    renderStart();
@@ -231,7 +231,30 @@ function renderStart() {
   ctx.font = 'bold 20px monospace';
   ctx.fillText('Enter o clic para jugar', W / 2, H / 2 + 40);
 }
+function renderHUD() {
+  // score — esquina superior izquierda
+  ctx.textAlign    = 'left';
+  ctx.font         = 'bold 20px monospace';
+  ctx.fillStyle    = '#fff';
+  ctx.fillText('SCORE  ' + GameState.score, 14, 26);
+
+  // vidas como pelotitas — esquina superior derecha
+  for (let i = 0; i < GameState.lives; i++) {
+    const bx = W - 14 - (i + 1) * (BALL_SIZE + 4);
+    drawSprite(ctx, 'ball', bx, 10, BALL_SIZE, BALL_SIZE);
+  }
+
+  // línea separadora
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth   = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, HUD_H);
+  ctx.lineTo(W, HUD_H);
+  ctx.stroke();
+}
+
 function renderPlaying() {
+  renderHUD();
   for (const block of GameState.blocks) {
     if (block.alive) drawSprite(ctx, 'block_' + block.color, block.x, block.y, block.w, block.h);
   }
@@ -240,7 +263,21 @@ function renderPlaying() {
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
   drawSprite(ctx, 'ball',   b.x, b.y, BALL_SIZE, BALL_SIZE);
 }
-function renderGameOver() { /* paso 9 */ }
+function renderGameOver() {
+  ctx.textAlign = 'center';
+
+  ctx.fillStyle = '#f00';
+  ctx.font      = 'bold 56px monospace';
+  ctx.fillText('GAME OVER', W / 2, H / 2 - 80);
+
+  ctx.fillStyle = '#fff';
+  ctx.font      = '24px monospace';
+  ctx.fillText('SCORE FINAL:  ' + GameState.score, W / 2, H / 2);
+
+  ctx.fillStyle = '#ff0';
+  ctx.font      = 'bold 20px monospace';
+  ctx.fillText('Enter o clic para volver al inicio', W / 2, H / 2 + 70);
+}
 
 // ── Entrada ───────────────────────────────────────────────────────────────────
 
@@ -251,6 +288,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+// limpiar teclas si la ventana pierde foco (evita teclas "pegadas")
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 canvas.addEventListener('mousemove', (e) => {
   const rect = canvas.getBoundingClientRect();
