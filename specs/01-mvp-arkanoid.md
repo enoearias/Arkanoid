@@ -1,6 +1,6 @@
 # MVP Arkanoid Jugable
 
-**State:** Aprovado  
+**State:** Implementado  
 **Date:** 2026-11-28  
 **Depends on:** —  
 **Objective:** Implementar un MVP jugable de Arkanoid con pantallas de inicio y game over, paleta controlable por teclado y ratón, 60 bloques de colores aleatorios, sistema de 3 vidas y puntuación con velocidad creciente.
