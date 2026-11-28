@@ -2,8 +2,8 @@
 
 const canvas = document.getElementById('gameCanvas');
 const ctx    = canvas.getContext('2d');
-const W = canvas.width;   // 480
-const H = canvas.height;  // 640
+const W = canvas.width;   // 800
+const H = canvas.height;  // 600
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
@@ -158,6 +158,20 @@ function updateBlocks() {
       block.alive = false;
       GameState.score           += BLOCK_POINTS;
       GameState.blocksDestroyed += 1;
+
+      // incremento de velocidad cada 10 bloques (paso 8)
+      if (GameState.blocksDestroyed % 10 === 0) {
+        const b2 = GameState.ball;
+        const newSpeed = Math.min(b2.speed * 1.1, BALL_SPEED_CAP);
+        const mag = Math.hypot(b2.vx, b2.vy);
+        if (mag > 0) { b2.vx = b2.vx / mag * newSpeed; b2.vy = b2.vy / mag * newSpeed; }
+        b2.speed = newSpeed;
+      }
+
+      // victoria: todos los bloques destruidos (paso 7)
+      if (GameState.blocks.every(bl => !bl.alive)) {
+        GameState.screen = 'start';
+      }
 
       // determinar lado de colisión para rebotar correctamente
       const overlapL = (b.x + BALL_SIZE) - block.x;
