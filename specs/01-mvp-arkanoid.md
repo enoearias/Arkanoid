@@ -1,6 +1,6 @@
 # MVP Arkanoid Jugable
 
-**State:** Draft  
+**State:** Aprovado  
 **Date:** 2026-11-28  
 **Depends on:** —  
 **Objective:** Implementar un MVP jugable de Arkanoid con pantallas de inicio y game over, paleta controlable por teclado y ratón, 60 bloques de colores aleatorios, sistema de 3 vidas y puntuación con velocidad creciente.
@@ -19,6 +19,7 @@
 - Sprites del spritesheet existente (`paddle`, `ball`, `block_<color>`)
 - Velocidad de pelota que aumenta cada 10 bloques rotos
 - Colores de bloques aleatorios de los 7 disponibles en cada partida
+- Overlay semitransparente de "Game Over" (0 vidas) y "!Ganaste¡" (todos los bloques rotos)
 
 **Fuera:**
 - Sonidos (excluidos explícitamente)
