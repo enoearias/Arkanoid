@@ -99,6 +99,16 @@ function resetToStart() {
   GameState.explosions  = [];
 }
 
+// ── Explosiones ───────────────────────────────────────────────────────────────
+
+function spawnExplosion(block) {
+  GameState.explosions.push({
+    x: block.x, y: block.y, w: block.w, h: block.h,
+    color: block.color,
+    startTime: performance.now(),
+  });
+}
+
 // ── Lógica ────────────────────────────────────────────────────────────────────
 
 function updateBall() {
