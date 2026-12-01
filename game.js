@@ -101,11 +101,11 @@ function resetToStart() {
 
 // ── Explosiones ───────────────────────────────────────────────────────────────
 
-function spawnExplosion(block) {
+function spawnExplosion(block, now) {
   GameState.explosions.push({
     x: block.x, y: block.y, w: block.w, h: block.h,
     color: block.color,
-    startTime: performance.now(),
+    startTime: now,
   });
 }
 
@@ -155,7 +155,7 @@ function updateBall() {
   }
 }
 
-function updateBlocks() {
+function updateBlocks(now) {
   const b = GameState.ball;
 
   for (const block of GameState.blocks) {
@@ -169,6 +169,7 @@ function updateBlocks() {
       b.y < block.y + block.h
     ) {
       block.alive = false;
+      spawnExplosion(block, now);
       GameState.score           += BLOCK_POINTS;
       GameState.blocksDestroyed += 1;
 
@@ -218,26 +219,42 @@ function updatePaddle() {
 
 // ── Bucle principal ───────────────────────────────────────────────────────────
 
-function update() {
+function updateExplosions(now) {
+  GameState.explosions = GameState.explosions.filter(
+    e => now - e.startTime < EXPLOSION_DURATION
+  );
+}
+
+function update(now) {
   if (GameState.screen !== 'playing') return;
   updatePaddle();
   updateBall();
-  updateBlocks();
+  updateBlocks(now);
+  updateExplosions(now);
 }
 
-function render() {
+function drawExplosions(now) {
+  for (const e of GameState.explosions) {
+    const frameIndex = Math.min(3,
+      Math.floor((now - e.startTime) / EXPLOSION_DURATION * 4)
+    );
+    drawFrame(ctx, EXPLOSION_FRAMES[e.color][frameIndex], e.x, e.y, e.w, e.h);
+  }
+}
+
+function render(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
 
   if      (GameState.screen === 'start')    renderStart();
-  else if (GameState.screen === 'playing')  renderPlaying();
+  else if (GameState.screen === 'playing')  renderPlaying(now);
   else if (GameState.screen === 'gameover') renderGameOver();
 }
 
-function loop() {
-  update();
-  render();
+function loop(now) {
+  update(now);
+  render(now);
   requestAnimationFrame(loop);
 }
 
@@ -280,11 +297,12 @@ function renderHUD() {
   ctx.stroke();
 }
 
-function renderPlaying() {
+function renderPlaying(now) {
   renderHUD();
   for (const block of GameState.blocks) {
     if (block.alive) drawSprite(ctx, 'block_' + block.color, block.x, block.y, block.w, block.h);
   }
+  drawExplosions(now);
   const p = GameState.paddle;
   const b = GameState.ball;
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
