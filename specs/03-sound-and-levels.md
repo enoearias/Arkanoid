@@ -1,6 +1,6 @@
 # Sonido y progresión por niveles
 
-**State:** Aprobado  
+**State:** Implementado  
 **Date:** 2026-11-30  
 **Depends on:** SPEC 01, SPEC 02  
 **Objective:** Añadir efectos de sonido al rebotar y al destruir bloques, e implementar 10 niveles con velocidad y tamaño de paleta determinados por puntuación acumulada.

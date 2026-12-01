@@ -183,7 +183,8 @@ function updateBlocks(now) {
       GameState.score           += BLOCK_POINTS;
       GameState.blocksDestroyed += 1;
 
-      // victoria: todos los bloques destruidos (paso 7)
+      // victoria: todos los bloques destruidos → inicio
+      // La victoria completa (nivel 10) ocurre cuando score ≥ 2700 y se limpian todos los bloques.
       if (GameState.blocks.every(bl => !bl.alive)) {
         GameState.screen = 'start';
       }
@@ -291,6 +292,11 @@ function renderHUD() {
   ctx.font         = 'bold 20px monospace';
   ctx.fillStyle    = '#fff';
   ctx.fillText('SCORE  ' + GameState.score, 14, 26);
+
+  // nivel — centro superior
+  const level = Math.min(10, Math.floor(GameState.score / 300) + 1);
+  ctx.textAlign = 'center';
+  ctx.fillText('LVL ' + level, W / 2, 26);
 
   // vidas como pelotitas — esquina superior derecha
   for (let i = 0; i < GameState.lives; i++) {
