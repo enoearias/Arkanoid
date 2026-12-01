@@ -13,8 +13,9 @@ const PADDLE_Y     = H - 40;
 const PADDLE_SPEED = 6;
 
 const BALL_SIZE          = 16;
-const BALL_INITIAL_SPEED = 4;
-const BALL_SPEED_CAP     = BALL_INITIAL_SPEED * 2;
+const BALL_INITIAL_SPEED = 8;
+const BASE_SPEED         = BALL_INITIAL_SPEED;
+const ORIGINAL_PADDLE_W  = PADDLE_W;
 
 const BLOCK_COLS     = 10;
 const BLOCK_ROWS     = 6;
@@ -182,15 +183,6 @@ function updateBlocks(now) {
       GameState.score           += BLOCK_POINTS;
       GameState.blocksDestroyed += 1;
 
-      // incremento de velocidad cada 10 bloques (paso 8)
-      if (GameState.blocksDestroyed % 10 === 0) {
-        const b2 = GameState.ball;
-        const newSpeed = Math.min(b2.speed * 1.1, BALL_SPEED_CAP);
-        const mag = Math.hypot(b2.vx, b2.vy);
-        if (mag > 0) { b2.vx = b2.vx / mag * newSpeed; b2.vy = b2.vy / mag * newSpeed; }
-        b2.speed = newSpeed;
-      }
-
       // victoria: todos los bloques destruidos (paso 7)
       if (GameState.blocks.every(bl => !bl.alive)) {
         GameState.screen = 'start';
@@ -236,6 +228,15 @@ function updateExplosions(now) {
 
 function update(now) {
   if (GameState.screen !== 'playing') return;
+
+  const level = Math.min(10, Math.floor(GameState.score / 300) + 1);
+  const b = GameState.ball;
+  const newSpeed = BASE_SPEED * (1 + (level - 1) * 0.15);
+  const mag = Math.hypot(b.vx, b.vy);
+  if (mag > 0) { b.vx = b.vx / mag * newSpeed; b.vy = b.vy / mag * newSpeed; }
+  b.speed = newSpeed;
+  GameState.paddle.w = ORIGINAL_PADDLE_W * (1 - (level - 1) * (0.5 / 9));
+
   updatePaddle();
   updateBall();
   updateBlocks(now);
