@@ -28,6 +28,13 @@ const BLOCK_POINTS   = 10;
 
 const HUD_H = 40; // reserva superior para score y vidas
 
+// ── Audio ─────────────────────────────────────────────────────────────────────
+
+const sfxBounce = new Audio('assets/assets/sounds/ball-bounce.mp3');
+const sfxBreak  = new Audio('assets/assets/sounds/break-sound.mp3');
+
+function playSound(sfx) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
+
 // ── Estado global ────────────────────────────────────────────────────────────
 
 const GameState = {
