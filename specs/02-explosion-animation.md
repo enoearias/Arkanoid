@@ -1,6 +1,6 @@
 # Destrucción de bloques con animación
 
-**State:** Draft  
+**State:** Aprobado  
 **Date:** 2026-11-30  
 **Depends on:** SPEC 01  
 **Objective:** Añadir animación de explosión de 4 frames al destruir cada bloque, usando los assets ya existentes en el spritesheet.
