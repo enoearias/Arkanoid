@@ -30,8 +30,8 @@ const HUD_H = 40; // reserva superior para score y vidas
 
 // ── Audio ─────────────────────────────────────────────────────────────────────
 
-const sfxBounce = new Audio('assets/assets/sounds/ball-bounce.mp3');
-const sfxBreak  = new Audio('assets/assets/sounds/break-sound.mp3');
+const sfxBounce = new Audio('assets/sounds/ball-bounce.mp3');
+const sfxBreak  = new Audio('assets/sounds/break-sound.mp3');
 
 function playSound(sfx) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
 
@@ -126,11 +126,11 @@ function updateBall() {
   b.y += b.vy;
 
   // paredes izquierda y derecha
-  if (b.x <= 0)            { b.x = 0;            b.vx = Math.abs(b.vx); }
-  if (b.x + BALL_SIZE >= W) { b.x = W - BALL_SIZE; b.vx = -Math.abs(b.vx); }
+  if (b.x <= 0)            { b.x = 0;            b.vx = Math.abs(b.vx);  playSound(sfxBounce); }
+  if (b.x + BALL_SIZE >= W) { b.x = W - BALL_SIZE; b.vx = -Math.abs(b.vx); playSound(sfxBounce); }
 
   // pared superior
-  if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+  if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); playSound(sfxBounce); }
 
   // rebote en paleta
   if (
@@ -142,6 +142,7 @@ function updateBall() {
   ) {
     b.y  = p.y - BALL_SIZE;
     b.vy = -Math.abs(b.vy);
+    playSound(sfxBounce);
     // desviación según dónde golpea la paleta
     const hit = (b.x + BALL_SIZE / 2 - p.x) / p.w; // 0..1
     b.vx = b.speed * (hit * 2 - 1) * 1.2;
@@ -177,6 +178,7 @@ function updateBlocks(now) {
     ) {
       block.alive = false;
       spawnExplosion(block, now);
+      playSound(sfxBreak);
       GameState.score           += BLOCK_POINTS;
       GameState.blocksDestroyed += 1;
 
