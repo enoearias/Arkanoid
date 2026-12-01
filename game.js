@@ -35,9 +35,10 @@ const GameState = {
   score:  0,
   lives:  3,
   blocksDestroyed: 0,
-  paddle: { x: W / 2 - PADDLE_W / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
-  ball:   {},
-  blocks: [],
+  paddle:     { x: W / 2 - PADDLE_W / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
+  ball:       {},
+  blocks:     [],
+  explosions: [],
 };
 
 // ── Entrada: teclas y ratón ───────────────────────────────────────────────────
@@ -85,15 +86,17 @@ function startGame() {
   GameState.blocksDestroyed = 0;
   GameState.paddle = { x: W / 2 - PADDLE_W / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H };
   GameState.ball   = { x: 0, y: 0, vx: 0, vy: 0, speed: BALL_INITIAL_SPEED };
-  GameState.blocks = buildBlocks();
+  GameState.blocks     = buildBlocks();
+  GameState.explosions = [];
   launchBall();
 }
 
 function resetToStart() {
-  GameState.screen = 'start';
-  GameState.score  = 0;
-  GameState.lives  = 3;
+  GameState.screen      = 'start';
+  GameState.score       = 0;
+  GameState.lives       = 3;
   GameState.blocksDestroyed = 0;
+  GameState.explosions  = [];
 }
 
 // ── Lógica ────────────────────────────────────────────────────────────────────
